@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watch Video</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Segoe+UI&display=swap');
+        body { font-family: 'Segoe UI', sans-serif; user-select: none; }
+        
+        /* Utility to hide the mouse only when the crash is active */
+        .crash-active { cursor: none; }
+    </style>
+</head>
+<body class="bg-black h-screen w-screen overflow-hidden">
+
+    <div id="bait-screen" class="h-full w-full flex flex-col justify-center items-center cursor-pointer group" onclick="triggerPrank()">
+        <div class="relative flex flex-col items-center">
+            <div class="w-20 h-16 bg-red-600 rounded-lg flex justify-center items-center shadow-lg group-hover:bg-red-700 transition">
+                <div class="w-0 h-0 border-t-[10px] border-t-transparent border-l-[20px] border-l-white border-b-[10px] border-b-transparent ml-1"></div>
+            </div>
+            <p class="text-white mt-4 text-lg font-semibold">Click to play video</p>
+        </div>
+    </div>
+
+    <div id="crash-screen" class="hidden h-full w-full bg-[#0078D7] text-white flex-col justify-center items-start pl-20">
+        <div class="text-[10rem] mb-4 leading-none">:(</div>
+        <div class="text-3xl mb-10 w-3/4">
+            Your PC ran into a problem and needs to restart. We're just collecting some error info, and then we'll restart for you.
+        </div>
+        <div class="text-3xl mb-10">
+            <span id="percentage">0</span>% complete
+        </div>
+        <div class="flex items-center space-x-4">
+            <div class="bg-white p-1 w-24 h-24 flex-shrink-0">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=joke" alt="QR" class="w-full h-full">
+            </div>
+            <div class="text-sm">
+                <p class="mb-1">For more information about this issue and possible fixes, visit https://www.windows.com/stopcode</p>
+                <p class="mt-1">Stop code: CRITICAL_PROCESS_DIED</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function triggerPrank() {
+            // 1. Request Fullscreen
+            const doc = document.documentElement;
+            if (doc.requestFullscreen) doc.requestFullscreen();
+            else if (doc.webkitRequestFullscreen) doc.webkitRequestFullscreen();
+            
+            // 2. Hide Bait, Show Crash
+            document.getElementById('bait-screen').classList.add('hidden');
+            const crashScreen = document.getElementById('crash-screen');
+            crashScreen.classList.remove('hidden');
+            crashScreen.classList.add('flex'); 
+            
+            // 3. Hide Cursor
+            document.body.classList.add('crash-active');
+
+            // 4. Start the counter logic
+            startCounter();
+        }
+
+        function startCounter() {
+            let progress = 0;
+            const percentageElement = document.getElementById('percentage');
+            
+            function updateProgress() {
+                // INCREASED SPEED LOGIC HERE
+                // Always add between 1 and 4 percent
+                const increment = Math.floor(Math.random() * 4) + 1;
+                
+                progress += increment;
+                
+                if (progress > 100) {
+                    progress = 100;
+                    // Optional: Reboot loop (reset to 0 after a pause)
+                    setTimeout(() => { progress = 0; startCounter(); }, 4000); 
+                    percentageElement.innerText = "100";
+                    return;
+                }
+
+                percentageElement.innerText = progress;
+                
+                // FASTER TIMING: Randomly wait between 50ms and 300ms
+                const nextUpdate = Math.random() * 250 + 50;
+                setTimeout(updateProgress, nextUpdate);
+            }
+            // Start almost immediately
+            setTimeout(updateProgress, 200);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === "Escape") e.preventDefault(); 
+        });
+    </script>
+</body>
+</html>
